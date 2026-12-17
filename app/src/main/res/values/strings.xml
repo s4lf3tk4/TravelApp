@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">TravelApp</string>
+    <string name="trip_list_title">Мои поездки</string>
+    <string name="trip_detail_title">Поездка</string>
+    <string name="new_trip_title">Новая поездка</string>
+    <string name="edit_trip_title">Редактирование поездки</string>
+    <string name="empty_trips">Пока нет поездок.\nНажмите «+», чтобы добавить первую.</string>
+    <string name="trip_dates_format">%1$s — %2$s</string>
+    <string name="field_title">Название</string>
+    <string name="field_description">Описание</string>
+    <string name="field_start_date">Дата начала (дд.мм.гггг)</string>
+    <string name="field_end_date">Дата окончания (дд.мм.гггг)</string>
+    <string name="settings_button">Настройки записи</string>
+    <string name="settings_title">Настройки записи</string>
+    <string name="edit">Изменить</string>
+    <string name="delete">Удалить</string>
+    <string name="save_changes">Сохранить изменения</string>
+    <string name="save_trip">Сохранить поездку</string>
+    <string name="delete_trip_title">Удалить поездку?</string>
+    <string name="delete_trip_message">Поездка будет удалена. Это действие нельзя отменить.</string>
+    <string name="changes_saved">Изменения сохранены</string>
+    <string name="trip_added">Поездка добавлена</string>
+    <string name="trip_deleted">Поездка удалена</string>
+    <string name="error_title_required">Введите название</string>
+    <string name="photos_title">Фото</string>
+    <string name="add_photo">Добавить фото</string>
+    <string name="no_photos">Фотографий пока нет</string>
+    <string name="delete_photo_title">Удалить фото?</string>
+    <string name="delete_photo_message">Фото будет удалено из поездки.</string>
+    <string name="photo_add_error">Не удалось добавить фото</string>
+    <string name="trip_not_found">Поездка не найдена</string>
+</resources>
