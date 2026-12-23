@@ -43,6 +43,10 @@ public class MainActivity extends AppCompatActivity {
         Button btnAdd = findViewById(R.id.btnAdd);
         btnAdd.setOnClickListener(v ->
                 startActivity(new Intent(this, TripEditActivity.class)));
+
+        Button btnMap = findViewById(R.id.btnMap);
+        btnMap.setOnClickListener(v ->
+                startActivity(new Intent(this, MapActivity.class)));
     }
 
     @Override

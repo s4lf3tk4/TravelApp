@@ -1,11 +1,14 @@
 package com.example.travelapp;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.travelapp.data.DbHelper;
@@ -20,6 +23,20 @@ public class TripEditActivity extends AppCompatActivity {
     private EditText etDescription;
     private EditText etStartDate;
     private EditText etEndDate;
+    private TextView tvCoords;
+    private boolean hasLocation = false;
+    private double latitude;
+    private double longitude;
+
+    private final ActivityResultLauncher<Intent> pickPlace =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    latitude = result.getData().getDoubleExtra(MapActivity.EXTRA_LAT, 0);
+                    longitude = result.getData().getDoubleExtra(MapActivity.EXTRA_LNG, 0);
+                    hasLocation = true;
+                    showCoords();
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,6 +58,7 @@ public class TripEditActivity extends AppCompatActivity {
         etDescription = findViewById(R.id.etDescription);
         etStartDate = findViewById(R.id.etStartDate);
         etEndDate = findViewById(R.id.etEndDate);
+        tvCoords = findViewById(R.id.tvCoords);
 
         TextView tvHeader = findViewById(R.id.tvHeader);
         Button btnSave = findViewById(R.id.btnSave);
@@ -52,14 +70,34 @@ public class TripEditActivity extends AppCompatActivity {
             etDescription.setText(editingTrip.getDescription());
             etStartDate.setText(editingTrip.getStartDate());
             etEndDate.setText(editingTrip.getEndDate());
+            latitude = editingTrip.getLatitude();
+            longitude = editingTrip.getLongitude();
+            hasLocation = editingTrip.hasLocation();
         } else {
             tvHeader.setText(R.string.new_trip_title);
             btnSave.setText(R.string.save_trip);
         }
+        showCoords();
 
-        Button btnBack = findViewById(R.id.btnBack);
-        btnBack.setOnClickListener(v -> finish());
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        findViewById(R.id.btnPickPlace).setOnClickListener(v -> {
+            Intent intent = new Intent(this, MapActivity.class);
+            intent.putExtra(MapActivity.EXTRA_PICK, true);
+            if (hasLocation) {
+                intent.putExtra(MapActivity.EXTRA_LAT, latitude);
+                intent.putExtra(MapActivity.EXTRA_LNG, longitude);
+            }
+            pickPlace.launch(intent);
+        });
         btnSave.setOnClickListener(v -> saveTrip(db));
+    }
+
+    private void showCoords() {
+        if (hasLocation) {
+            tvCoords.setText(getString(R.string.coords_format, latitude, longitude));
+        } else {
+            tvCoords.setText(R.string.coords_not_set);
+        }
     }
 
     private void saveTrip(DbHelper db) {
@@ -71,14 +109,19 @@ public class TripEditActivity extends AppCompatActivity {
         }
 
         if (editingTrip == null) {
-            db.addTrip(new Trip(title, textOf(etDescription),
-                    textOf(etStartDate), textOf(etEndDate)));
+            Trip trip = new Trip(title, textOf(etDescription),
+                    textOf(etStartDate), textOf(etEndDate));
+            trip.setLatitude(latitude);
+            trip.setLongitude(longitude);
+            db.addTrip(trip);
             Toast.makeText(this, R.string.trip_added, Toast.LENGTH_SHORT).show();
         } else {
             editingTrip.setTitle(title);
             editingTrip.setDescription(textOf(etDescription));
             editingTrip.setStartDate(textOf(etStartDate));
             editingTrip.setEndDate(textOf(etEndDate));
+            editingTrip.setLatitude(latitude);
+            editingTrip.setLongitude(longitude);
             db.updateTrip(editingTrip);
             Toast.makeText(this, R.string.changes_saved, Toast.LENGTH_SHORT).show();
         }

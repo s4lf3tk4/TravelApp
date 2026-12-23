@@ -15,7 +15,7 @@ import java.util.List;
 public class DbHelper extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "travel_app.db";
-    private static final int DB_VERSION = 1;
+    private static final int DB_VERSION = 2;
 
     private static DbHelper instance;
 
@@ -43,7 +43,9 @@ public class DbHelper extends SQLiteOpenHelper {
                 "title TEXT NOT NULL, " +
                 "description TEXT, " +
                 "startDate TEXT, " +
-                "endDate TEXT)");
+                "endDate TEXT, " +
+                "latitude REAL, " +
+                "longitude REAL)");
 
         db.execSQL("CREATE TABLE photos (" +
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
@@ -54,9 +56,10 @@ public class DbHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS photos");
-        db.execSQL("DROP TABLE IF EXISTS trips");
-        onCreate(db);
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE trips ADD COLUMN latitude REAL");
+            db.execSQL("ALTER TABLE trips ADD COLUMN longitude REAL");
+        }
     }
 
     // ---------- Поездки ----------
@@ -67,6 +70,8 @@ public class DbHelper extends SQLiteOpenHelper {
         values.put("description", trip.getDescription());
         values.put("startDate", trip.getStartDate());
         values.put("endDate", trip.getEndDate());
+        values.put("latitude", trip.getLatitude());
+        values.put("longitude", trip.getLongitude());
         return getWritableDatabase().insert("trips", null, values);
     }
 
@@ -76,19 +81,21 @@ public class DbHelper extends SQLiteOpenHelper {
         values.put("description", trip.getDescription());
         values.put("startDate", trip.getStartDate());
         values.put("endDate", trip.getEndDate());
+        values.put("latitude", trip.getLatitude());
+        values.put("longitude", trip.getLongitude());
         getWritableDatabase().update("trips", values, "id = ?",
                 new String[]{String.valueOf(trip.getId())});
     }
 
     public void deleteTrip(long id) {
-        // фото удалятся сами благодаря ON DELETE CASCADE
         getWritableDatabase().delete("trips", "id = ?", new String[]{String.valueOf(id)});
     }
 
     public List<Trip> getAllTrips() {
         List<Trip> result = new ArrayList<>();
         try (Cursor cursor = getReadableDatabase().rawQuery(
-                "SELECT id, title, description, startDate, endDate FROM trips ORDER BY id DESC", null)) {
+                "SELECT id, title, description, startDate, endDate, latitude, longitude " +
+                        "FROM trips ORDER BY id DESC", null)) {
             while (cursor.moveToNext()) {
                 Trip trip = new Trip();
                 trip.setId(cursor.getLong(0));
@@ -96,6 +103,8 @@ public class DbHelper extends SQLiteOpenHelper {
                 trip.setDescription(cursor.getString(2));
                 trip.setStartDate(cursor.getString(3));
                 trip.setEndDate(cursor.getString(4));
+                trip.setLatitude(cursor.getDouble(5));
+                trip.setLongitude(cursor.getDouble(6));
                 result.add(trip);
             }
         }
@@ -113,13 +122,15 @@ public class DbHelper extends SQLiteOpenHelper {
                 trip.setDescription(cursor.getString(cursor.getColumnIndexOrThrow("description")));
                 trip.setStartDate(cursor.getString(cursor.getColumnIndexOrThrow("startDate")));
                 trip.setEndDate(cursor.getString(cursor.getColumnIndexOrThrow("endDate")));
+                trip.setLatitude(cursor.getDouble(cursor.getColumnIndexOrThrow("latitude")));
+                trip.setLongitude(cursor.getDouble(cursor.getColumnIndexOrThrow("longitude")));
                 return trip;
             }
         }
         return null;
     }
 
-    // ---------- Фото (связь с поездкой по tripId) ----------
+    // ---------- Фото ----------
 
     public void addPhoto(long tripId, byte[] imageData) {
         ContentValues values = new ContentValues();
@@ -148,7 +159,7 @@ public class DbHelper extends SQLiteOpenHelper {
         return result;
     }
 
-    // ---------- Демо-данные при первом запуске ----------
+    // ---------- Демо-данные ----------
 
     public void seedIfEmpty() {
         SQLiteDatabase db = getWritableDatabase();

@@ -1,4 +1,15 @@
 <resources>
+    <string name="open_map">Карта</string>
+    <string name="trip_map_title">Поездки на карте</string>
+    <string name="trip_map_hint">Нажмите на метку, чтобы открыть поездку</string>
+    <string name="map_picker_title">Выбор места</string>
+    <string name="map_picker_hint">Нажмите на карту, чтобы поставить метку</string>
+    <string name="map_picker_selected">Метка: %1$.5f, %2$.5f</string>
+    <string name="use_this_place">Сохранить место</string>
+    <string name="pick_point_required">Поставьте метку на карте</string>
+    <string name="pick_place">Указать место на карте</string>
+    <string name="coords_not_set">Место не указано</string>
+    <string name="coords_format">Место: %1$.5f, %2$.5f</string>
     <string name="app_name">TravelApp</string>
     <string name="trip_list_title">Мои поездки</string>
     <string name="trip_detail_title">Поездка</string>
